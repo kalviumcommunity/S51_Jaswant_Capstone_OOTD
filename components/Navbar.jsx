@@ -4,21 +4,21 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useApp } from '@/components/Context/AppContext';
-import { Search, Plus, Bookmark, Sparkles, User, LogOut, X } from 'lucide-react';
+import { Search, Plus, Bookmark, Sparkles, User, LogOut, X, Wand2 } from 'lucide-react';
 import './Navbar.css';
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { 
-    searchQuery, 
-    setSearchQuery, 
-    setIsCreateModalOpen, 
-    savedOutfits, 
-    user, 
-    logout 
+  const {
+    searchQuery,
+    setSearchQuery,
+    aiSearchMode,
+    setAiSearchMode,
+    setIsCreateModalOpen,
+    savedOutfits,
+    user,
+    logout,
   } = useApp();
-
-  const occasions = ['All', 'Birthday', 'Office', 'Interview', 'Casual', 'Traditional', 'College', 'Date Night'];
 
   return (
     <header className="navbar-header glass-panel">
@@ -40,42 +40,53 @@ export default function Navbar() {
             Explore
           </Link>
           <Link href="/style-quiz" className={`nav-link ${pathname === '/style-quiz' ? 'active' : ''}`}>
-            <span className="quiz-badge">Quiz</span> Style Matcher
+            <span className="quiz-badge">AI</span> Style Architect
           </Link>
-          <Link href="/about" className={`nav-link ${pathname === '/about' ? 'active' : ''}`}>
-            About
+          <Link href="/ai-stylist" className={`nav-link ${pathname === '/ai-stylist' ? 'active' : ''}`}>
+            <span className="vision-badge">Vision</span> AI Studio
           </Link>
         </nav>
 
-        {/* Pinterest Live Search Bar */}
+        {/* Pinterest Live Search Bar + AI Vibe Toggle */}
         <div className="search-bar-container">
           <Search size={18} className="search-icon" />
-          <input 
-            type="text" 
-            placeholder="Search outfits (e.g. Black shirt, Navy suit, Casual summer, Linen)..."
+          <input
+            type="text"
+            placeholder={
+              aiSearchMode
+                ? 'AI Vibe Search: e.g. "rainy coffee date old money minimal"...'
+                : 'Search outfits (e.g. Black shirt, Navy suit, Linen)...'
+            }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
+            className={`search-input ${aiSearchMode ? 'ai-active' : ''}`}
           />
           {searchQuery && (
             <button className="search-clear-btn" onClick={() => setSearchQuery('')}>
               <X size={16} />
             </button>
           )}
+          <button
+            type="button"
+            className={`ai-search-toggle ${aiSearchMode ? 'active' : ''}`}
+            onClick={() => setAiSearchMode(!aiSearchMode)}
+            title="Toggle AI Natural-Language Vibe Search"
+          >
+            <Wand2 size={14} />
+            <span>AI Vibe</span>
+          </button>
         </div>
 
         {/* User & Actions */}
         <div className="navbar-actions">
-          {/* Wardrobe Quick Button */}
           <Link href="/wardrobe" className={`action-btn wardrobe-btn ${pathname === '/wardrobe' ? 'active' : ''}`}>
             <Bookmark size={18} />
             <span className="wardrobe-count-badge">{savedOutfits.length}</span>
             <span className="action-text">Wardrobe</span>
           </Link>
 
-          {/* Create Pin Button */}
-          <button 
-            className="create-pin-btn" 
+          <button
+            className="create-pin-btn"
             onClick={() => setIsCreateModalOpen(true)}
             title="Create OOTD Pin"
           >
@@ -83,7 +94,6 @@ export default function Navbar() {
             <span>Create</span>
           </button>
 
-          {/* Auth Button / User Profile */}
           {user ? (
             <div className="user-profile-menu">
               <img src={user.avatar || '/assets/logo.png'} alt={user.name} className="user-avatar" />

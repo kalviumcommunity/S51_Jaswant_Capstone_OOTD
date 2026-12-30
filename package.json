@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test tests/security.test.mjs"
   },
   "dependencies": {
     "dotenv": "^16.6.1",

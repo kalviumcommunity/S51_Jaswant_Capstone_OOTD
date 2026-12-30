@@ -32,14 +32,14 @@ export default function CreateOutfitModal() {
     '/assets/college.jpg'
   ];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title || !description) {
       alert('Please fill out the outfit title and description.');
       return;
     }
 
-    addOutfitPin({
+    const result = await addOutfitPin({
       title,
       description,
       imageUrl: imageUrl || '/assets/pic1.jpg',
@@ -59,8 +59,13 @@ export default function CreateOutfitModal() {
       tags: [occasion.replace(/\s+/g, ''), 'OOTD', 'StylePin']
     });
 
+    if (!result?.success) {
+      alert(result?.error || 'Please log in to publish an outfit pin.');
+      return;
+    }
+
     setIsCreateModalOpen(false);
-    alert('🎉 Your OOTD outfit pin has been published!');
+    alert('Your OOTD outfit pin has been published!');
   };
 
   return (

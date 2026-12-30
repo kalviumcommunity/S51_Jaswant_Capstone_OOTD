@@ -1,34 +1,83 @@
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import User from '@/lib/models/User';
+import { hashPassword } from '@/lib/security/password';
+import { validateRegisterInput } from '@/lib/security/validation';
+import { enforceRateLimit, RATE_LIMITS } from '@/lib/security/rateLimit';
+import { verifySameOrigin } from '@/lib/security/csrf';
+import {
+  attachSessionCookie,
+  createSession,
+  serializeSafeUser,
+} from '@/lib/security/session';
 
 export async function POST(request) {
+  const csrfError = verifySameOrigin(request);
+  if (csrfError) return csrfError;
+
+  const rateLimitRes = enforceRateLimit(request, 'auth-register', RATE_LIMITS.AUTH_REGISTER);
+  if (rateLimitRes) return rateLimitRes;
+
   try {
-    const { name, email, password } = await request.json();
-    const conn = await connectToDatabase();
-
-    if (conn) {
-      const existing = await User.findOne({ email });
-      if (existing) {
-        return NextResponse.json({ success: false, message: 'User already exists' }, { status: 400 });
-      }
-
-      const newUser = await User.create({ name, email, password });
-      return NextResponse.json({
-        success: true,
-        user: { name: newUser.name, email: newUser.email, avatar: newUser.avatar }
-      }, { status: 201 });
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ success: false, error: 'Invalid JSON request body' }, { status: 400 });
     }
 
-    return NextResponse.json({
-      success: true,
-      user: {
-        name,
-        email,
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
-      }
-    }, { status: 201 });
+    const validation = validateRegisterInput(body);
+    if (!validation.valid) {
+      return NextResponse.json({ success: false, error: validation.error }, { status: 400 });
+    }
+
+    const { name, email, password } = validation.data;
+    const conn = await connectToDatabase();
+    if (!conn) {
+      return NextResponse.json(
+        { success: false, error: 'Registration service is temporarily unavailable.' },
+        { status: 503 }
+      );
+    }
+
+    const existing = await User.findOne({ email }).select('_id').lean();
+    if (existing) {
+      return NextResponse.json(
+        { success: false, error: 'An account with this email already exists.' },
+        { status: 409 }
+      );
+    }
+
+    const passwordHash = await hashPassword(password);
+    const newUser = await User.create({
+      name,
+      email,
+      password: passwordHash,
+      passwordResetRequired: false,
+      passwordChangedAt: new Date(),
+    });
+
+    const { token } = await createSession(newUser._id, request);
+    const response = NextResponse.json(
+      {
+        success: true,
+        user: serializeSafeUser(newUser),
+      },
+      { status: 201 }
+    );
+
+    return attachSessionCookie(response, token);
   } catch (err) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+    if (err?.code === 11000) {
+      return NextResponse.json(
+        { success: false, error: 'An account with this email already exists.' },
+        { status: 409 }
+      );
+    }
+    console.error('Registration error:', err.message);
+    return NextResponse.json(
+      { success: false, error: 'Unable to create account.' },
+      { status: 500 }
+    );
   }
 }

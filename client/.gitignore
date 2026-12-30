@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# environment variables (preserve safe example templates)
+.env
+.env.*
+!.env.example
+!.env.template
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

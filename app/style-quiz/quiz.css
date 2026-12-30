@@ -1,10 +1,12 @@
 .quiz-container {
-  max-width: 900px;
-  margin: 40px auto;
-  padding: 0 24px;
+  max-width: 1200px;
+  margin: 36px auto;
+  padding: 0 24px 60px;
 }
 
 .quiz-card {
+  max-width: 960px;
+  margin: 0 auto;
   padding: 40px;
   border-radius: 28px;
   background-color: var(--bg-surface);
@@ -37,12 +39,14 @@
 
 .quiz-title-box p {
   color: var(--text-muted);
-  font-size: 1rem;
+  font-size: 0.98rem;
   margin-top: 6px;
+  max-width: 620px;
+  margin-inline: auto;
 }
 
 .quiz-step-section {
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 
 .quiz-step-label {
@@ -57,32 +61,78 @@
 
 .option-pills-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.option-pills-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+}
+
+.quiz-dual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .quiz-dual-grid {
+    grid-template-columns: 1fr;
+  }
+  .quiz-card {
+    padding: 24px;
+  }
 }
 
 .quiz-option-btn {
-  padding: 14px 18px;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
   background-color: #11141e;
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   text-align: center;
   transition: all 0.2s ease;
 }
 
 .quiz-option-btn:hover {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.22);
   color: var(--text-main);
 }
 
 .quiz-option-btn.selected {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(6, 182, 212, 0.2));
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.2));
   border-color: var(--accent-purple);
   color: white;
   box-shadow: 0 0 14px rgba(139, 92, 246, 0.3);
+}
+
+.city-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.city-pin-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--accent-cyan);
+}
+
+.city-weather-input {
+  width: 100%;
+  padding: 12px 14px 12px 40px;
+  border-radius: var(--radius-md);
+  background-color: #11141e;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  font-size: 0.9rem;
+}
+
+.city-weather-input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
 }
 
 .quiz-submit-btn {
@@ -95,14 +145,288 @@
   border-radius: var(--radius-pill);
   background: linear-gradient(135deg, var(--pinterest-red), #ff4b68);
   color: white;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 800;
-  margin-top: 20px;
+  margin-top: 16px;
   box-shadow: 0 6px 20px rgba(230, 0, 35, 0.4);
   transition: all 0.2s ease;
 }
 
-.quiz-submit-btn:hover {
+.quiz-submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 8px 28px rgba(230, 0, 35, 0.6);
+}
+
+.quiz-submit-btn:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* AI Results View */
+.ai-results-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.ai-engine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: #c4b5fd;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.ai-results-title {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.ai-results-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.retake-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.retake-btn:hover {
+  border-color: var(--border-highlight);
+}
+
+.ai-briefing-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 850px) {
+  .ai-briefing-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.briefing-card,
+.weather-card {
+  padding: 20px 24px;
+  border-radius: 20px;
+}
+
+.briefing-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.briefing-card p {
+  color: var(--text-main);
+  font-size: 0.94rem;
+  margin-bottom: 12px;
+}
+
+.briefing-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.weather-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.weather-city {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.weather-temp {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.weather-temp span {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--accent-cyan);
+}
+
+.weather-advice {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.blueprints-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 1050px) {
+  .blueprints-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.blueprint-card {
+  padding: 22px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.blueprint-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.match-score-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.save-blueprint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(230, 0, 35, 0.16);
+  color: #fda4af;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid rgba(230, 0, 35, 0.35);
+}
+
+.save-blueprint-btn.saved {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.blueprint-card h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.blueprint-tagline {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: #11141e;
+  border: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--text-main);
+}
+
+.swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.blueprint-pieces {
+  background: #11141e;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.blueprint-pieces > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.84rem;
+}
+
+.blueprint-pieces span {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.blueprint-pieces strong {
+  color: var(--text-main);
+  text-align: right;
+  font-weight: 600;
+}
+
+.blueprint-reasoning {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.budget-note {
+  color: #93c5fd;
 }

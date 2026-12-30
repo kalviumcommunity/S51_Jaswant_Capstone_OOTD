@@ -1,21 +1,35 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useApp } from '@/components/Context/AppContext';
 import MasonryGrid from '@/components/MasonryGrid';
-import { Sparkles, RefreshCw, Loader2 } from 'lucide-react';
+import { RefreshCw, Loader2 } from 'lucide-react';
 import '@/app/home.css';
 
-export default function ExplorePage() {
+const SEASONS = ['All', 'All Season', 'Summer', 'Autumn / Winter', 'Spring / Summer', 'Festive'];
+const OCCASIONS = ['All', 'Birthday', 'Office', 'Interview', 'Casual', 'Traditional', 'College', 'Date Night'];
+
+function ExploreContent() {
+  const searchParams = useSearchParams();
   const { outfits: initialOutfits, searchQuery, setSearchQuery } = useApp();
+  const initialOccasionParam = searchParams.get('occasion');
+  const initialOccasion =
+    initialOccasionParam && OCCASIONS.includes(initialOccasionParam) ? initialOccasionParam : 'All';
+
   const [selectedSeason, setSelectedSeason] = useState('All');
-  const [selectedOccasion, setSelectedOccasion] = useState('All');
-  
+  const [selectedOccasion, setSelectedOccasion] = useState(initialOccasion);
   const [liveOutfits, setLiveOutfits] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const seasons = ['All', 'All Season', 'Summer', 'Autumn / Winter', 'Spring / Summer', 'Festive'];
-  const occasions = ['All', 'Birthday', 'Office', 'Interview', 'Casual', 'Traditional', 'College', 'Date Night'];
+  useEffect(() => {
+    const paramOcc = searchParams.get('occasion');
+    if (paramOcc && OCCASIONS.includes(paramOcc)) {
+      setSelectedOccasion(paramOcc);
+    } else if (!paramOcc) {
+      setSelectedOccasion('All');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     let isMounted = true;
@@ -44,7 +58,7 @@ export default function ExplorePage() {
           }
         }
       } catch (err) {
-        console.error("Error fetching explore pins:", err);
+        console.error('Error fetching explore pins:', err);
         if (isMounted) setLiveOutfits(initialOutfits);
       } finally {
         if (isMounted) setLoading(false);
@@ -59,7 +73,7 @@ export default function ExplorePage() {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [selectedOccasion, selectedSeason, searchQuery]);
+  }, [selectedOccasion, selectedSeason, searchQuery, initialOutfits]);
 
   const resetFilters = () => {
     setSelectedSeason('All');
@@ -80,19 +94,19 @@ export default function ExplorePage() {
             </p>
           </div>
 
-          <button 
+          <button
             onClick={resetFilters}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '6px', 
-              padding: '8px 16px', 
-              borderRadius: 'var(--radius-pill)', 
-              backgroundColor: 'var(--bg-surface)', 
-              border: '1px solid var(--border-subtle)', 
-              color: 'var(--text-muted)', 
-              fontSize: '0.88rem', 
-              fontWeight: 600 
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '8px 16px',
+              borderRadius: 'var(--radius-pill)',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--text-muted)',
+              fontSize: '0.88rem',
+              fontWeight: 600,
             }}
           >
             <RefreshCw size={14} />
@@ -100,27 +114,30 @@ export default function ExplorePage() {
           </button>
         </div>
 
-        {/* Multi-filter Bar */}
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '20px', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-muted)' }}>Occasion:</span>
-            <select 
-              value={selectedOccasion} 
+            <select
+              value={selectedOccasion}
               onChange={(e) => setSelectedOccasion(e.target.value)}
               style={{ padding: '8px 14px', borderRadius: 'var(--radius-pill)', backgroundColor: 'var(--bg-surface)', color: 'white', border: '1px solid var(--border-subtle)', fontWeight: 600 }}
             >
-              {occasions.map(o => <option key={o} value={o}>{o}</option>)}
+              {OCCASIONS.map((o) => (
+                <option key={o} value={o}>{o}</option>
+              ))}
             </select>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-muted)' }}>Season:</span>
-            <select 
-              value={selectedSeason} 
+            <select
+              value={selectedSeason}
               onChange={(e) => setSelectedSeason(e.target.value)}
               style={{ padding: '8px 14px', borderRadius: 'var(--radius-pill)', backgroundColor: 'var(--bg-surface)', color: 'white', border: '1px solid var(--border-subtle)', fontWeight: 600 }}
             >
-              {seasons.map(s => <option key={s} value={s}>{s}</option>)}
+              {SEASONS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -141,5 +158,13 @@ export default function ExplorePage() {
         <MasonryGrid outfits={displayedOutfits} />
       )}
     </div>
+  );
+}
+
+export default function ExplorePage() {
+  return (
+    <Suspense fallback={<div style={{ padding: '60px 24px', textAlign: 'center', color: 'var(--text-muted)' }}>Loading explore feed...</div>}>
+      <ExploreContent />
+    </Suspense>
   );
 }

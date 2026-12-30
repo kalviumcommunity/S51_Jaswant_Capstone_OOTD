@@ -9,7 +9,6 @@ function Login({setIsLoggedIn}) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    console.log(email, password);
     setIsLoggedIn(true);
     navigate("/");
   };

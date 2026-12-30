@@ -7,12 +7,8 @@ function ForgotPassword() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    console.log("Password reset request for:", email);
-    // Add your logic here for sending a password reset email...
-    // For example, calling your backend API.
-
-    // Navigate the user or display a confirmation message
-    navigate("/login?reset=success"); // Optionally redirect back to the login with a query param indicating success.
+    // Password reset requires a backend email provider integration.
+    navigate("/login?reset=requested");
   };
 
   return (

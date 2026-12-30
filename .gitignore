@@ -1,5 +1,5 @@
 # dependencies
-/node_modules
+node_modules/
 /.pnpm
 /.yarn
 
@@ -7,22 +7,42 @@
 /.next/
 /out/
 
-# production
-/build
-/dist
+# production & generated artifacts
+build/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+.eslintcache
 
-# environment variables
+# environment variables (preserve safe example templates)
 .env
-.env*.local
+.env.*
+!.env.example
+!.env.template
+
+# certificates & private keys
+*.pem
+*.key
+*.p12
+*.pfx
 
 # debug & logs
+logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 copyAssets.js
 
-# OS files
+# vercel
+.vercel/
+
+# OS & editor files
 .DS_Store
-*.pem
 Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sw?

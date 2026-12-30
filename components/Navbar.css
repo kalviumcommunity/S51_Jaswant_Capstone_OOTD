@@ -81,6 +81,16 @@
   border-radius: var(--radius-pill);
 }
 
+.vision-badge {
+  background: linear-gradient(135deg, var(--pinterest-red), #f59e0b);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+}
+
 /* Pinterest Search Bar */
 .search-bar-container {
   flex: 1;
@@ -98,13 +108,18 @@
 
 .search-input {
   width: 100%;
-  padding: 12px 40px 12px 46px;
+  padding: 12px 118px 12px 46px;
   border-radius: var(--radius-pill);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
   font-size: 0.95rem;
   transition: all 0.2s ease;
+}
+
+.search-input.ai-active {
+  border-color: rgba(139, 92, 246, 0.55);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
 }
 
 .search-input:focus {
@@ -116,13 +131,33 @@
 
 .search-clear-btn {
   position: absolute;
-  right: 14px;
+  right: 92px;
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4px;
   border-radius: 50%;
+}
+
+.ai-search-toggle {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.ai-search-toggle.active {
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+  color: white;
 }
 
 .search-clear-btn:hover {
