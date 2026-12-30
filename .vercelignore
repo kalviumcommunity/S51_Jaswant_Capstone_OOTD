@@ -1,0 +1,14 @@
+.env
+.env.*
+/.git
+/.next
+/.vercel
+node_modules
+/client
+/tests
+/scripts
+/OOTD_AUDIT_REPORT.md
+/copyAssets.js
+/Server.js
+/db.js
+/schema.js
